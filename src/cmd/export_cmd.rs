@@ -58,7 +58,7 @@ struct JsonFormat {
     images: Vec<Image>,
     ipaddrs: Vec<IpAddr>,
     netblocks: Vec<Netblock>,
-    networks: Vec<Netblock>,
+    networks: Vec<Network>,
     network_devices: Vec<NetworkDevice>,
     phonenumbers: Vec<PhoneNumber>,
     ports: Vec<Port>,
@@ -81,7 +81,7 @@ impl ExportFormat for JsonFormat {
             images: Image::list(db)?,
             ipaddrs: IpAddr::list(db)?,
             netblocks: Netblock::list(db)?,
-            networks: Netblock::list(db)?,
+            networks: Network::list(db)?,
             network_devices: NetworkDevice::list(db)?,
             phonenumbers: PhoneNumber::list(db)?,
             ports: Port::list(db)?,
@@ -110,5 +110,21 @@ impl ExportFormat for JsonBlobsFormat {
             models,
             blobs,
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_export_networks_are_not_netblocks() {
+        let json = r#"{"accounts":[],"breaches":[],"breach_emails":[],"devices":[],"domains":[],
+            "emails":[],"images":[],"ipaddrs":[],"netblocks":[],
+            "networks":[{"id":1,"value":"office-wifi","unscoped":false}],
+            "network_devices":[],"phonenumbers":[],"ports":[],"subdomains":[],
+            "subdomain_ipaddrs":[],"urls":[]}"#;
+        let export: JsonFormat = serde_json::from_str(json).unwrap();
+        assert_eq!(export.networks[0].value, "office-wifi");
     }
 }
